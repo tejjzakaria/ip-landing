@@ -14,11 +14,12 @@ export const metadata: Metadata = {
     'زيت جسم طبيعي 100% بالياسمين والأوركيد والعنبر الأسود، مصنوع يدويًا في المغرب. توصيل مجاني والدفع عند الاستلام.',
 };
 
-// Point these to your existing product photos in /public.
+// Product photos from the main ATYR store (allowed in next.config.mjs).
+const IMG_BASE = 'https://www.atyr.ma/assets/products/ishq';
 const IMAGES = {
-  hero: '/images/ishq/hero.jpg',
-  onSkin: '/images/ishq/on-skin.jpg',
-  sizes: '/images/ishq/sizes.jpg',
+  hero: `${IMG_BASE}/ishq-ecommerce-hero.png`,
+  onSkin: `${IMG_BASE}/ishq-on-skin.png`,
+  sizes: `${IMG_BASE}/ishq-size-lineup.png`,
 };
 
 const NOTES = [

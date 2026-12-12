@@ -2,7 +2,7 @@
 // Set LEADS_ADMIN_USER and LEADS_ADMIN_PASSWORD in your environment.
 import { timingSafeEqual } from 'crypto';
 import { NextRequest } from 'next/server';
-import { ORDERS_FILE, VISITS_FILE, readLines, type Order, type Visit } from '../../lib/leads/store';
+import { ORDERS_FILE, VISITS_FILE, readLines, storageInfo, type Order, type Visit } from '../../lib/leads/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -152,8 +152,14 @@ th{background:#f1e7dd;position:sticky;top:0}
 tr.bot{opacity:.5}.wrap{overflow-x:auto}
 a.btn{display:inline-block;background:#6b1f35;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none}
 small{color:#6e5a5f}
+.warn{background:#fff3cd;border:1px solid #e0c36a;border-radius:8px;padding:10px 14px}
 </style></head><body>
 <h1>عشق — الطلبات والزيارات</h1>
+${
+  storageInfo().permanent
+    ? ''
+    : '<p class="warn">⚠️ التخزين مؤقت: البيانات تُحذف تلقائيًا على Vercel. اربط Upstash Redis بالمشروع (راجع README).</p>'
+}
 <div class="stats">
   <div class="stat"><b>${human.length}</b>زيارات (بدون الروبوتات)</div>
   <div class="stat"><b>${last24.length}</b>آخر 24 ساعة</div>

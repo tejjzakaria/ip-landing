@@ -7,7 +7,12 @@ An Arabic (RTL) landing page for عشق at `/ishq` with:
 - a log of every order with its IP, plus a risk score for fake and duplicate orders
 - a password-protected admin page at `/ishq-admin`, with CSV export
 
-## 1. Copy the files into your Next.js project (App Router)
+## 1. Deploy
+
+This repo is a complete Next.js app. Import it on Vercel (Framework Preset: **Next.js**) and it
+deploys as is. `/` redirects to `/ishq`.
+
+To use it inside another Next.js project instead, copy these files (App Router):
 
 ```
 app/ishq/page.tsx            landing page
@@ -25,8 +30,8 @@ If `/ishq` or `/api/orders` already exists in your store, rename the folders.
 
 ## 2. Images
 
-Edit `IMAGES` at the top of `app/ishq/page.tsx` so it points to your existing photos in `/public`
-(hero, on-skin and size lineup).
+Photos load from `https://www.atyr.ma/assets/products/ishq/` (allowed in `next.config.mjs`).
+To change them, edit `IMAGES` at the top of `app/ishq/page.tsx`.
 
 ## 3. Environment variables
 
@@ -48,12 +53,12 @@ Add `data/leads/` to `.gitignore`. It contains customer data.
 
 ## 5. Where the logs are saved
 
-By default they go to `data/leads/visits.jsonl` and `data/leads/orders.jsonl` (one JSON per line).
-This works on a VPS or any normal Node server.
-
-**On Vercel, Netlify or other serverless hosts the disk is wiped between requests.** There, replace `appendLine`,
-`readLines` and `readBlacklist` in `lib/leads/store.ts` with your database (Postgres, MongoDB, Supabase, etc.).
-They're the only three functions that touch storage.
+- **On Vercel, use Upstash Redis (free tier is enough to start).** In your Vercel project, open
+  **Storage** → **Create / Marketplace** → **Upstash for Redis** → connect it to this project, then redeploy.
+  That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`),
+  and the code switches to Redis automatically. Data goes to `ishq:visits`, `ishq:orders` and `ishq:blacklist`.
+- **Without Redis on Vercel**, logs go to `/tmp/leads`, which Vercel wipes often. The admin page shows a warning.
+- **On a VPS or normal Node server**, logs go to `data/leads/*.jsonl` and are permanent.
 
 ## 6. How orders are scored
 
@@ -77,8 +82,8 @@ Other protections:
 - Prices come from the server, so nobody can change them in the browser.
 - Phone numbers are normalized: `06 61 23 45 67`, `+212661234567` and `00212661234567` are all saved as `0661234567`.
 
-**Blacklist:** add one phone number per line to `data/leads/blacklist.txt` for customers who refused delivery.
-You can add a note after `#`.
+**Blacklist:** customers who refused delivery. With Redis, run `SADD ishq:blacklist 0612345678` in the
+Upstash console. With files, add one number per line to `data/leads/blacklist.txt` (notes after `#`).
 
 ## 7. Privacy (Law 09-08)
 
